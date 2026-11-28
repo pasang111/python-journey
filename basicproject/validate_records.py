@@ -1,14 +1,15 @@
+
 import re
 
-# a list that holds patient information as dictionaries
+# A list that stores patient information
 medical_records = [
     {
-        'patient_id': 'P1001',        # unique id for the patient
-        'age': 34,                     # patient age in years
-        'gender': 'Female',            # patient gender
-        'diagnosis': 'Hypertension',   # main medical condition
-        'medications': ['Lisinopril'], # list of current medications
-        'last_visit_id': 'V2301',      # id of the most recent visit
+        'patient_id': 'P1001',
+        'age': 34,
+        'gender': 'Female',
+        'diagnosis': 'Hypertension',
+        'medications': ['Lisinopril'],
+        'last_visit_id': 'V2301',
     },
     {
         'patient_id': 'p1002',
@@ -37,92 +38,118 @@ medical_records = [
 ]
 
 
-# function that checks each patient record for invalid values
+# Checks whether individual patient values are valid
 def find_invalid_records(
     patient_id, age, gender, diagnosis, medications, last_visit_id
 ):
-    # create a dictionary containing validation results
     constraints = {
-        # check that patient_id is a string and matches the correct pattern
-        'patient_id': isinstance(patient_id, str)
-        and re.fullmatch('p\d+', patient_id, re.IGNORECASE),
+        'patient_id': (
+            isinstance(patient_id, str)
+            and re.fullmatch(r'p\d+', patient_id, re.IGNORECASE) is not None
+        ),
 
-        # check that age is an integer and is at least 18
-        'age': isinstance(age, int) and age >= 18,
+        'age': (
+            isinstance(age, int)
+            and not isinstance(age, bool)
+            and age >= 18
+        ),
 
-        # check that gender is either male or female
-        'gender': isinstance(gender, str)
-        and gender.lower() in ('male', 'female'),
+        'gender': (
+            isinstance(gender, str)
+            and gender.lower() in ('male', 'female')
+        ),
 
-        # check that diagnosis is a string or None
-        'diagnosis': isinstance(diagnosis, str) or diagnosis is None,
+        'diagnosis': (
+            isinstance(diagnosis, str) or diagnosis is None
+        ),
 
-        # check that medications is a list containing only strings
-        'medications': isinstance(medications, list)
-        and all([isinstance(i, str) for i in medications]),
+        'medications': (
+            isinstance(medications, list)
+            and all(isinstance(item, str) for item in medications)
+        ),
 
-        # check that last_visit_id matches the correct pattern
-        'last_visit_id': isinstance(last_visit_id, str)
-        and re.fullmatch('v\d+', last_visit_id, re.IGNORECASE)
+        'last_visit_id': (
+            isinstance(last_visit_id, str)
+            and re.fullmatch(r'v\d+', last_visit_id, re.IGNORECASE) is not None
+        )
     }
 
-    # return a list containing the keys with invalid values
-    return [key for key, value in constraints.items() if not value]
+    return [
+        key for key, is_valid in constraints.items()
+        if not is_valid
+    ]
 
 
-# function that checks if the data structure is correct
+# Validates the structure and values of all patient records
 def validate(data):
-    # check if the input is a list or tuple
-    is_sequence = isinstance(data, (list, tuple))
 
-    # if it is not a list or tuple, print error and stop
-    if not is_sequence:
+    required_keys = {
+        'patient_id',
+        'age',
+        'gender',
+        'diagnosis',
+        'medications',
+        'last_visit_id'
+    }
+
+    # Check whether the input is a list or tuple
+    if not isinstance(data, (list, tuple)):
         print('Invalid format: expected a list or tuple.')
         return False
 
-    # flag to track if any item is invalid
     is_invalid = False
+    patient_ids = set()
 
-    # the keys every record must have
-    key_set = set(['patient_id', 'age', 'gender', 'diagnosis', 'medications', 'last_visit_id'])
+    # Check each patient record
+    for index, record in enumerate(data):
 
-    # loop through each item with its position
-    for index, dictionary in enumerate(data):
-        # check if the current item is actually a dictionary
-        if not isinstance(dictionary, dict):
+        if not isinstance(record, dict):
             print(f'Invalid format: expected a dictionary at position {index}.')
             is_invalid = True
             continue
 
-        # check if the dictionary has exactly the required keys
-        if set(dictionary.keys()) != key_set:
-            print(
-                f'Invalid format: {dictionary} at position {index} has missing and/or invalid keys.'
-            )
+        # Check whether all required keys are present
+        if set(record.keys()) != required_keys:
+            print(f'Invalid keys in patient record at position {index}.')
             is_invalid = True
             continue
 
-        # find the invalid values in the current dictionary
-        invalid_records = find_invalid_records(**dictionary)
+        # Check whether patient values are valid
+        invalid_fields = find_invalid_records(**record)
 
-        # loop through each invalid key
-        for key in invalid_records:
-            # print the invalid key, value, and position
-            print(f"Unexpected format '{key}: {dictionary[key]}' at position {index}.")
-            # mark the data as invalid
+        for field in invalid_fields:
+            print(
+                f"Invalid value for '{field}': "
+                f"'{record[field]}' at position {index}."
+            )
             is_invalid = True
 
-    # if any item was not a dict, return False
+        # Check for duplicate patient IDs
+        patient_id = record['patient_id']
+
+        if isinstance(patient_id, str):
+            normalized_id = patient_id.upper()
+
+            if normalized_id in patient_ids:
+                print(
+                    f"Duplicate patient ID '{patient_id}' "
+                    f"at position {index}."
+                )
+                is_invalid = True
+            else:
+                patient_ids.add(normalized_id)
+
+    # Display the final validation result
     if is_invalid:
+        print('Validation failed.')
         return False
 
-    # everything passed, data is valid
     print('Valid format.')
     return True
 
 
-# run the validation on the medical records
+# Validate all medical records
 validate(medical_records)
 
-# test the find_invalid_records function with the first medical record
+# Test the individual record validation function
 print(find_invalid_records(**medical_records[0]))
