@@ -1,71 +1,116 @@
-# basic version of rock paper scissors game
 
-# first we take input from both players
-player1 = input("Player one choose rock paper and scissor: ")
-player2 = input("Player one choose rock paper and scissor: ")
+# Rock Paper Scissors Game
+# Enhanced Beginner-Friendly Version
 
-# if both players choose the same thing then the game is a tie
-if player1 == player2:
-    print("It's a tie")
+import random
 
-# now checking all the winning conditions for player 1
-elif player1 == "rock" and player2 == "scissor":
-    print("Player 1 won the game")
+# Available choices
+choices = ["rock", "paper", "scissors"]
 
-elif player1 == "paper" and player2 == "rock":
-    print("Player 1 won the game")
+# Scoreboard
+player1_score = 0
+player2_score = 0
+ties = 0
 
-elif player1 == "scissor" and player2 == "paper":
-    print("Player 1 won the game")
 
-# if none of the above conditions are true
-# then player 2 is the winner
-else:
-    print("Player 2 won the game")
+# Function to get valid player input
+def get_choice(player):
+    while True:
+        choice = input(
+            f"{player}, choose rock, paper, or scissors: "
+        ).lower().strip()
 
-# this is the basic version of the game
-# the game runs only once and then stops
+        if choice in choices:
+            return choice
 
-# now making a continuous version of rock paper scissors
+        print("Invalid choice! Please try again.")
 
-# while True means the loop will keep running forever
-# until we manually stop it using break
 
-while True:
+# Function to decide the winner
+def check_winner(player1, player2):
 
-    # taking input from both users
-    # .lower() converts everything to lowercase
-    # so ROCK, Rock and rock are all treated the same
-    user1 = input("User 1 input rock, paper, or scissors: ").lower()
-    user2 = input("User 2 input rock, paper, or scissors: ").lower()
+    if player1 == player2:
+        return "tie"
 
-    # checking if both players selected the same option
-    if user1 == user2:
-        print("It's a tie")
+    elif (
+        (player1 == "rock" and player2 == "scissors") or
+        (player1 == "paper" and player2 == "rock") or
+        (player1 == "scissors" and player2 == "paper")
+    ):
+        return "player1"
 
-    # checking all winning conditions for player 1
-    elif user1 == "rock" and user2 == "scissors":
-        print("Player 1 won the game")
-
-    elif user1 == "scissors" and user2 == "paper":
-        print("Player 1 won the game")
-
-    elif user1 == "paper" and user2 == "rock":
-        print("Player 1 won the game")
-
-    # if none of the above conditions are true
-    # then player 2 wins the game
     else:
-        print("Player 2 won the game")
+        return "player2"
 
-    # asking the users if they want to play again
-    play_again = input("Play again? (yes/no): ")
 
-    # if the answer is not yes
-    # print the message and stop the loop
-    if play_again != "yes":
-        print("Thanks for playing!")
-        break
+# Function to display the scoreboard
+def show_score():
+    print("\n========== SCOREBOARD ==========")
+    print(f"Player 1 wins : {player1_score}")
+    print(f"Player 2 wins : {player2_score}")
+    print(f"Ties          : {ties}")
+    print("================================\n")
 
-# unlike the basic version
-# this version keeps running until the users decide to stop
+
+# Main game
+def play_game():
+    global player1_score, player2_score, ties
+
+    print("\n================================")
+    print("   ROCK PAPER SCISSORS GAME")
+    print("================================")
+
+    while True:
+
+        # Get choices from both players
+        player1 = get_choice("Player 1")
+        player2 = get_choice("Player 2")
+
+        print("\nPlayer 1 chose:", player1)
+        print("Player 2 chose:", player2)
+
+        # Determine the winner
+        result = check_winner(player1, player2)
+
+        if result == "tie":
+            print("\nIt's a tie!")
+            ties += 1
+
+        elif result == "player1":
+            print("\nPlayer 1 wins this round!")
+            player1_score += 1
+
+        else:
+            print("\nPlayer 2 wins this round!")
+            player2_score += 1
+
+        # Display updated scores
+        show_score()
+
+        # Ask whether players want another round
+        play_again = input(
+            "Do you want to play again? (yes/no): "
+        ).lower().strip()
+
+        if play_again not in ["yes", "y"]:
+            print("\n================================")
+            print("       FINAL GAME RESULTS")
+            print("================================")
+
+            show_score()
+
+            if player1_score > player2_score:
+                print("Congratulations! Player 1 is the champion!")
+
+            elif player2_score > player1_score:
+                print("Congratulations! Player 2 is the champion!")
+
+            else:
+                print("The overall game is a draw!")
+
+            print("\nThanks for playing!")
+            break
+
+
+# Start the game
+play_game()
